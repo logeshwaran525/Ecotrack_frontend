@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.feedback-panel {
+  margin-top: 1.25rem;
+}
+
+.fb-comment {
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 999px;
+  background: var(--primary-color);
+}

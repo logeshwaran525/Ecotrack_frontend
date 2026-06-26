@@ -1,0 +1,97 @@
+<div class="report-page">
+  <header class="page-header">
+    <div>
+      <h1>Report environmental issue</h1>
+      <p class="text-muted">Provide clear location and context so officers can validate the issue quickly.</p>
+    </div>
+    <a routerLink="/citizen/dashboard" class="btn btn-outline">Back to dashboard</a>
+  </header>
+
+  <section class="split-grid">
+    <div class="panel report-guidance">
+      <h3>What helps review</h3>
+      <div class="guidance-list">
+        <div>
+          <strong>Specific type</strong>
+          <span>Choose the category that best matches the issue.</span>
+        </div>
+        <div>
+          <strong>Precise location</strong>
+          <span>Use a street, landmark, city, or coordinates.</span>
+        </div>
+        <div>
+          <strong>Actionable detail</strong>
+          <span>Describe what changed, the scale, and any immediate risk.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form *ngIf="!success" [formGroup]="reportForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="type">Issue type</label>
+          <select
+            id="type"
+            formControlName="type"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['type'].errors }">
+            <option value="" disabled>Select an issue type</option>
+            <option value="POLLUTION">Pollution</option>
+            <option value="WASTE">Waste management</option>
+            <option value="DEFORESTATION">Deforestation</option>
+          </select>
+          <div *ngIf="submitted && f['type'].errors" class="invalid-feedback">
+            <div *ngIf="f['type'].errors['required']">Issue type is required.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location</label>
+          <select
+            id="location"
+            formControlName="location"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['location'].errors }">
+            <option value="" disabled>Select an environmental location</option>
+            <option *ngFor="let loc of locations" [value]="loc">{{ loc }}</option>
+          </select>
+          <div *ngIf="submitted && f['location'].errors" class="invalid-feedback">
+            <div *ngIf="f['location'].errors['required']">Location is required.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="issueDescription">Description</label>
+          <textarea
+            id="issueDescription"
+            formControlName="issueDescription"
+            class="form-control"
+            rows="6"
+            placeholder="Describe the issue, visible impact, and urgency."
+            [ngClass]="{ 'is-invalid': submitted && f['issueDescription'].errors }"></textarea>
+          <div *ngIf="submitted && f['issueDescription'].errors" class="invalid-feedback">
+            <div *ngIf="f['issueDescription'].errors['required']">Description is required.</div>
+            <div *ngIf="f['issueDescription'].errors['minlength']">Description must be at least 10 characters.</div>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger">
+          {{ error }}
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-outline" routerLink="/citizen/dashboard">Cancel</button>
+          <button type="submit" [disabled]="loading" class="btn btn-primary">
+            {{ loading ? 'Submitting...' : 'Submit report' }}
+          </button>
+        </div>
+      </form>
+
+      <div *ngIf="success" class="success-state">
+        <div class="success-icon icon-badge">OK</div>
+        <h3>Report submitted</h3>
+        <p class="text-muted">Your report is now in the officer review queue.</p>
+      </div>
+    </div>
+  </section>
+</div>

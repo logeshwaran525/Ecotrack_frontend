@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.filter-buttons,
+.issue-type-badge,
+.issue-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.issue-card-body,
+.issue-card-footer {
+  padding-top: 1rem;
+}

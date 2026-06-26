@@ -1,0 +1,111 @@
+<div class="citizen-dashboard">
+  <header class="dashboard-header">
+    <div class="welcome">
+      <div class="avatar-circle">{{ userName.charAt(0).toUpperCase() }}</div>
+      <div>
+        <h1>Welcome, {{ userName }}</h1>
+        <p class="sub">Your reports, project activity, and feedback in one place.</p>
+      </div>
+    </div>
+    <a routerLink="/citizen/report-issue" class="new-report-btn">New report</a>
+  </header>
+
+  <section class="stats-row" aria-label="Report status summary">
+    <div class="stat-box total">
+      <div class="stat-icon">ALL</div>
+      <div class="stat-body">
+        <div class="stat-num">{{ stats.total }}</div>
+        <div class="stat-lbl">Total reported</div>
+      </div>
+    </div>
+    <div class="stat-box verified">
+      <div class="stat-icon">OK</div>
+      <div class="stat-body">
+        <div class="stat-num">{{ stats.verified }}</div>
+        <div class="stat-lbl">Verified</div>
+      </div>
+    </div>
+    <div class="stat-box pending">
+      <div class="stat-icon">REV</div>
+      <div class="stat-body">
+        <div class="stat-num">{{ stats.pending }}</div>
+        <div class="stat-lbl">Pending review</div>
+      </div>
+    </div>
+    <div class="stat-box rejected">
+      <div class="stat-icon">NO</div>
+      <div class="stat-body">
+        <div class="stat-num">{{ stats.rejected }}</div>
+        <div class="stat-lbl">Rejected</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="content-grid">
+    <section class="panel">
+      <div class="panel-header">
+        <h3>Recent reports</h3>
+        <a routerLink="/citizen/report" class="see-all">View all</a>
+      </div>
+
+      <div *ngIf="loading" class="loading-msg">Loading reports...</div>
+
+      <div *ngIf="!loading && recentIssues.length === 0" class="empty-msg">
+        <div class="empty-icon">RP</div>
+        <p>No reports submitted yet.</p>
+        <a routerLink="/citizen/report-issue" class="see-all">Create the first report</a>
+      </div>
+
+      <div class="issue-list" *ngIf="!loading && recentIssues.length > 0">
+        <div *ngFor="let issue of recentIssues" class="issue-row">
+          <div class="issue-left">
+            <span class="issue-icon icon-badge">{{ getTypeIcon(issue.type) }}</span>
+            <div>
+              <div class="issue-type">{{ issue.type }}</div>
+              <div class="issue-meta">{{ issue.location }} | {{ issue.date | date:'dd MMM yyyy' }}</div>
+            </div>
+          </div>
+          <span class="status-pill" [ngClass]="getStatusClass(issue.status)">
+            {{ issue.status || 'PENDING' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="right-col">
+      <section class="panel">
+        <div class="panel-header">
+          <h3>Active projects</h3>
+          <span class="count-badge">{{ projects.length }}</span>
+        </div>
+        <div class="project-list">
+          <div *ngFor="let p of projects" class="project-row">
+            <span class="project-dot"></span>
+            <span class="project-title">{{ p.title }}</span>
+            <span class="project-status" [ngClass]="p.status?.toLowerCase()">{{ p.status }}</span>
+          </div>
+          <div *ngIf="projects.length === 0" class="empty-sm">No active projects available.</div>
+        </div>
+      </section>
+
+      <section class="panel feedback-panel">
+        <div class="panel-header">
+          <h3>Recent feedback</h3>
+          <a routerLink="/citizen/feedback" class="see-all">View all</a>
+        </div>
+        <div class="feedback-list">
+          <div *ngFor="let f of recentFeedbacks" class="feedback-row">
+            <span class="fb-icon icon-badge">FB</span>
+            <div class="fb-body">
+              <div class="fb-project">{{ getProjectName(f.projectId) }}</div>
+              <div class="fb-comment">{{ f.comments }}</div>
+            </div>
+          </div>
+          <div *ngIf="recentFeedbacks.length === 0" class="empty-sm">
+            No feedback submitted yet. <a routerLink="/citizen/feedback" class="see-all">Add feedback</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

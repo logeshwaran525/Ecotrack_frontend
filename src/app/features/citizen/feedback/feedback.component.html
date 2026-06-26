@@ -1,0 +1,73 @@
+<div class="feedback-page">
+  <header class="page-header">
+    <div>
+      <h1>Feedback</h1>
+      <p class="text-muted">Share project feedback and review recent public input.</p>
+    </div>
+  </header>
+
+  <section class="split-grid">
+    <div class="form-card">
+      <div class="panel-header">
+        <h3>Submit feedback</h3>
+      </div>
+
+      <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()">
+        <div class="field-group">
+          <label class="field-label" for="projectId">Project</label>
+          <select id="projectId" formControlName="projectId" class="field-control">
+            <option [ngValue]="null" disabled>Select project</option>
+            <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.title }}</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="comments">Feedback</label>
+          <textarea
+            id="comments"
+            formControlName="comments"
+            class="field-control"
+            rows="6"
+            placeholder="Share observations, concerns, or suggestions."></textarea>
+        </div>
+
+        <div *ngIf="successMessage" class="feedback-alert success">{{ successMessage }}</div>
+        <div *ngIf="errorMessage" class="feedback-alert danger">{{ errorMessage }}</div>
+
+        <button type="submit" class="submit-btn" [disabled]="submitting || feedbackForm.invalid">
+          {{ submitting ? 'Submitting...' : 'Submit feedback' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Recent feedback</h3>
+        <span class="count-badge">{{ feedbacks.length }}</span>
+      </div>
+
+      <div *ngIf="loading" class="loading-wrap">
+        <div class="spinner"></div>
+        <span>Loading feedback...</span>
+      </div>
+
+      <div *ngIf="!loading && feedbacks.length === 0" class="empty-msg">
+        No feedback records yet.
+      </div>
+
+      <div class="feedback-list" *ngIf="!loading && feedbacks.length > 0">
+        <article *ngFor="let f of feedbacks" class="feedback-card">
+          <div class="card-top">
+            <div class="project-label">
+              <span class="icon-badge">PR</span>
+              <span class="project-name">{{ getProjectName(f.projectId) }}</span>
+            </div>
+            <span class="tag">Feedback</span>
+          </div>
+          <p class="card-comment">{{ f.comments }}</p>
+          <div class="card-date">{{ f.date | date:'mediumDate' }}</div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>

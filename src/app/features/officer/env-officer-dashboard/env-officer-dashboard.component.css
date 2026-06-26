@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.log-item-right {
+  min-width: 92px;
+  text-align: right;
+}

@@ -1,0 +1,55 @@
+<header class="page-header">
+  <div>
+    <h1>My reports</h1>
+    <p class="text-muted">Track every environmental issue you have submitted.</p>
+  </div>
+  <a routerLink="/citizen/report-issue" class="btn btn-primary">New report</a>
+</header>
+
+<section class="filter-bar panel">
+  <span class="filter-label">Status</span>
+  <div class="filter-buttons">
+    <button class="filter-btn" [class.active]="filterStatus === ''" (click)="setFilter('')">All ({{ issues.length }})</button>
+    <button class="filter-btn warning" [class.active]="filterStatus === 'PENDING'" (click)="setFilter('PENDING')">Pending</button>
+    <button class="filter-btn success" [class.active]="filterStatus === 'VERIFIED'" (click)="setFilter('VERIFIED')">Verified</button>
+    <button class="filter-btn danger" [class.active]="filterStatus === 'REJECTED'" (click)="setFilter('REJECTED')">Rejected</button>
+  </div>
+</section>
+
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+  <p>Loading reports...</p>
+</div>
+
+<div *ngIf="error && !loading" class="alert alert-danger">{{ error }}</div>
+
+<section *ngIf="!loading && !error && filteredIssues.length === 0" class="empty-state">
+  <div class="empty-icon">RP</div>
+  <h3>No reports found</h3>
+  <p class="text-muted">Submit a report when you see an environmental issue that needs review.</p>
+  <a routerLink="/citizen/report-issue" class="btn btn-primary">Submit first report</a>
+</section>
+
+<section *ngIf="!loading && filteredIssues.length > 0" class="issues-grid">
+  <article *ngFor="let issue of filteredIssues" class="issue-card">
+    <div class="issue-card-header">
+      <div class="issue-type-badge">
+        <span class="type-icon icon-badge">{{ getTypeIcon(issue.type) }}</span>
+        <span class="type-label">{{ issue.type }}</span>
+      </div>
+      <span class="status-badge" [ngClass]="issue.status ? getStatusClass(issue.status) : 'badge-secondary'">
+        {{ issue.status || 'PENDING' }}
+      </span>
+    </div>
+    <div class="issue-card-body">
+      <p class="issue-description">{{ issue.issueDescription }}</p>
+      <div class="issue-meta">
+        <span class="meta-item">{{ issue.location }}</span>
+        <span class="meta-item">{{ issue.date | date: 'dd MMM yyyy' }}</span>
+      </div>
+    </div>
+    <div class="issue-card-footer">
+      <span class="issue-id id-badge">#{{ issue.issueId }}</span>
+    </div>
+  </article>
+</section>

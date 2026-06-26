@@ -1,0 +1,328 @@
+<header class="page-top">
+  <div>
+    <h1 class="page-title">Pollution control and resources</h1>
+    <p class="page-sub">Monitor pollution sources and manage environmental resource capacity.</p>
+  </div>
+  <div class="header-actions">
+    <ng-container *ngIf="mainTab === 'pollution'">
+      <button class="btn-add" (click)="openAddModal()">Add source</button>
+      <button class="btn btn-outline" (click)="addForm.patchValue({types:'VEHICLE'}); openAddModal()">Add vehicle</button>
+    </ng-container>
+    <button *ngIf="mainTab === 'resource'" class="btn-add" (click)="openResourceModal()">Add resource</button>
+  </div>
+</header>
+
+<section *ngIf="mainTab === 'pollution'">
+  <div class="stats-grid" *ngIf="!sourcesLoading">
+    <div class="stat-box stat-factory">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">🏭</div>
+      <div>
+        <div class="stat-value">{{ getFilterCount('FACTORY') }}</div>
+        <div class="stat-label">Factories</div>
+      </div>
+    </div>
+    <div class="stat-box stat-vehicle">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">🚗</div>
+      <div>
+        <div class="stat-value">{{ getFilterCount('VEHICLE') }}</div>
+        <div class="stat-label">Vehicles</div>
+      </div>
+    </div>
+    <div class="stat-box stat-active">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">✅</div>
+      <div>
+        <div class="stat-value">{{ getFilterCount('ACTIVE') }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+    </div>
+    <div class="stat-box stat-inactive">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">⏸️</div>
+      <div>
+        <div class="stat-value">{{ getFilterCount('INACTIVE') }}</div>
+        <div class="stat-label">Inactive</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <button class="pill" [class.active]="sourceFilter === 'ALL'" (click)="setSourceFilter('ALL')">
+      All <span class="pill-count">{{ getFilterCount('ALL') }}</span>
+    </button>
+    <button class="pill" [class.active]="sourceFilter === 'FACTORY'" (click)="setSourceFilter('FACTORY')">Factories</button>
+    <button class="pill" [class.active]="sourceFilter === 'VEHICLE'" (click)="setSourceFilter('VEHICLE')">Vehicles</button>
+    <button class="pill" [class.active]="sourceFilter === 'ACTIVE'" (click)="setSourceFilter('ACTIVE')">Active</button>
+    <button class="pill" [class.active]="sourceFilter === 'INACTIVE'" (click)="setSourceFilter('INACTIVE')">Inactive</button>
+  </div>
+
+  <div *ngIf="sourcesLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading pollution sources...</p>
+  </div>
+
+  <div *ngIf="!sourcesLoading && filteredSources.length === 0" class="empty-state">
+    <div class="empty-icon">PL</div>
+    <p>No sources found. Register a source to begin monitoring.</p>
+  </div>
+
+  <div class="source-grid" *ngIf="!sourcesLoading && filteredSources.length > 0">
+    <article *ngFor="let src of filteredSources" class="source-card" [ngClass]="'card-type-' + (src.types | lowercase)" (click)="openSourceDetails(src)" style="cursor: pointer;">
+      <div class="card-top">
+        <div class="src-icon">{{ src.types === 'VEHICLE' ? 'VE' : 'FA' }}</div>
+        <div class="card-actions">
+          <button class="btn-icon" (click)="openEditModal(src); $event.stopPropagation()" title="Edit">ED</button>
+          <button class="btn-icon delete" (click)="deleteSource(src.sourceId); $event.stopPropagation()" title="Delete">DL</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <h4 class="src-name">{{ src.name || ('Source #' + src.sourceId) }}</h4>
+        <p class="src-location">{{ src.location || 'Not specified' }}</p>
+      </div>
+      <div class="card-footer">
+        <span class="src-type">{{ src.types }}</span>
+        <span class="status-badge" [ngClass]="getStatusClass(src.status)">{{ src.status }}</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section *ngIf="mainTab === 'resource'">
+  <div class="stats-grid" *ngIf="!resourcesLoading">
+    <div class="stat-box stat-energy">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">⚡</div>
+      <div>
+        <div class="stat-value">{{ getResourceCount('ENERGY') }}</div>
+        <div class="stat-label">Energy</div>
+      </div>
+    </div>
+    <div class="stat-box stat-water">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">💧</div>
+      <div>
+        <div class="stat-value">{{ getResourceCount('WATER') }}</div>
+        <div class="stat-label">Water</div>
+      </div>
+    </div>
+    <div class="stat-box stat-waste">
+      <div class="stat-icon" style="font-size: 1.5rem; width: 52px; height: 52px;">🗑️</div>
+      <div>
+        <div class="stat-value">{{ getResourceCount('WASTE') }}</div>
+        <div class="stat-label">Waste</div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="resourcesLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading resources...</p>
+  </div>
+
+  <div *ngIf="!resourcesLoading && resources.length === 0" class="empty-state">
+    <div class="empty-icon">RS</div>
+    <p>No resources registered. Add a resource to track capacity.</p>
+  </div>
+
+  <div class="filter-group-container" *ngIf="!resourcesLoading && resources.length > 0">
+    <label class="filter-label-top">Filter by location</label>
+    <select [(ngModel)]="resourceSearchQuery" (change)="applyResourceFilter()" class="filter-select">
+      <option value="">All locations</option>
+      <option *ngFor="let loc of uniqueLocations" [value]="loc">{{ loc }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="!resourcesLoading && filteredResources.length === 0 && resources.length > 0" class="empty-state">
+    <div class="empty-icon">NF</div>
+    <p>No resources match "{{ resourceSearchQuery }}".</p>
+    <button class="btn btn-outline" (click)="resourceSearchQuery = ''; applyResourceFilter()">Clear filter</button>
+  </div>
+
+  <div class="resource-list" *ngIf="!resourcesLoading && filteredResources.length > 0">
+    <article *ngFor="let r of filteredResources" class="resource-card" [ngClass]="'card-type-' + (r.type | lowercase)" (click)="openResourceDetails(r)" style="cursor: pointer;">
+      <div class="res-header">
+        <div class="res-icon-wrap" style="font-size: 1.5rem;">{{ getResourceIcon(r.type) }}</div>
+        <div class="res-info">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+            <h4 class="res-name" style="margin-bottom: 0;">{{ r.type }}</h4>
+            <span class="res-status-dot" [ngClass]="getResourceStatusClass(r.status)" style="margin: 0; display: inline-flex; min-height: 22px; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 999px; font-weight: 700;">{{ r.status }}</span>
+          </div>
+          <p class="res-location" *ngIf="r.location" style="margin-top: 0;">{{ r.location }}</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon" (click)="openEditResourceModal(r); $event.stopPropagation()" title="Edit">ED</button>
+          <button class="btn-icon delete" (click)="deleteResource(r.resourceId); $event.stopPropagation()" title="Delete">DL</button>
+        </div>
+      </div>
+      <div class="capacity-row">
+        <span class="cap-label">Capacity usage</span>
+        <span class="cap-pct">{{ getCapacityPct(r) }}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [ngClass]="getCapacityClass(getCapacityPct(r))" [style.width.%]="getCapacityPct(r)"></div>
+      </div>
+      <div class="res-footer">
+        <div>
+          <div class="footer-lbl">Current usage</div>
+          <div class="footer-val">{{ r.usages }} units</div>
+        </div>
+        <div class="text-right">
+          <div class="footer-lbl">Capacity</div>
+          <div class="footer-val">{{ r.capacity }} units</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditing ? 'Edit pollution source' : 'Add pollution source' }}</h3>
+      <button class="modal-close" (click)="closeModal()">X</button>
+    </div>
+    <form [formGroup]="addForm" (ngSubmit)="submitSource()">
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Name</label>
+          <input type="text" formControlName="name" class="field-ctrl" placeholder="Riverside chemical plant" />
+        </div>
+        <div class="field-group">
+          <label>Location</label>
+          <input type="text" formControlName="location" class="field-ctrl" placeholder="City or site location" />
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Type</label>
+            <select formControlName="types" class="field-ctrl">
+              <option value="FACTORY">Factory</option>
+              <option value="VEHICLE">Vehicle</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Status</label>
+            <select formControlName="status" class="field-ctrl">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div *ngIf="submitSuccess" class="inline-alert success">Source {{ isEditing ? 'updated' : 'added' }} successfully.</div>
+        <div *ngIf="submitError" class="inline-alert danger">{{ submitError }}</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting || addForm.invalid">
+          {{ submitting ? 'Saving...' : (isEditing ? 'Save changes' : 'Add source') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showResourceModal" (click)="closeResourceModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingResource ? 'Edit resource' : 'Add resource' }}</h3>
+      <button class="modal-close" (click)="closeResourceModal()">X</button>
+    </div>
+    <form [formGroup]="resourceForm" (ngSubmit)="submitResource()">
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Type</label>
+          <select formControlName="type" class="field-ctrl">
+            <option value="">Select type</option>
+            <option value="ENERGY">Energy</option>
+            <option value="WATER">Water</option>
+            <option value="WASTE">Waste</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Location</label>
+          <input type="text" formControlName="location" class="field-ctrl" placeholder="Block A, Salem" />
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label>Capacity</label>
+            <input type="number" formControlName="capacity" class="field-ctrl" placeholder="1000" />
+          </div>
+          <div class="field-group">
+            <label>Current usage</label>
+            <input type="number" formControlName="usages" class="field-ctrl" placeholder="650" />
+          </div>
+        </div>
+        <div *ngIf="resourceSuccess" class="inline-alert success">Resource {{ isEditingResource ? 'updated' : 'created' }}.</div>
+        <div *ngIf="resourceError" class="inline-alert danger">{{ resourceError }}</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" (click)="closeResourceModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="resourceSubmitting || resourceForm.invalid">
+          {{ resourceSubmitting ? 'Saving...' : (isEditingResource ? 'Save changes' : 'Add resource') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Source Details Modal -->
+<div class="modal-overlay" *ngIf="selectedSource" (click)="closeSourceDetails()">
+  <div class="modal-box" (click)="$event.stopPropagation()" style="max-width: 600px; padding: 2.5rem; border-radius: 20px; background: #ffffff;">
+    <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div class="src-icon" style="width: 64px; height: 64px; font-size: 1.5rem;">{{ selectedSource.types === 'VEHICLE' ? 'VE' : 'FA' }}</div>
+        <div>
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.25rem;">{{ selectedSource.name || ('Source #' + selectedSource.sourceId) }}</h2>
+          <span class="src-type">{{ selectedSource.types }}</span>
+        </div>
+      </div>
+      <button class="modal-close" (click)="closeSourceDetails()" style="font-size: 1.5rem; background: transparent; border: none; cursor: pointer;">&times;</button>
+    </div>
+    <div class="modal-body" style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.85rem; text-transform: uppercase;">Location details</h4>
+        <p style="font-size: 1.1rem; font-weight: 600;">📍 {{ selectedSource.location || 'Not specified' }}</p>
+      </div>
+      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.85rem; text-transform: uppercase;">Current Status</h4>
+        <span class="status-badge" [ngClass]="getStatusClass(selectedSource.status)" style="font-size: 1rem; padding: 0.5rem 1rem;">{{ selectedSource.status }}</span>
+      </div>
+    </div>
+    <div class="modal-footer" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 1rem;">
+      <button class="btn btn-outline" (click)="closeSourceDetails()">Close</button>
+      <button class="btn btn-primary" (click)="openEditModal(selectedSource); closeSourceDetails()">Edit Source</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resource Details Modal -->
+<div class="modal-overlay" *ngIf="selectedResource" (click)="closeResourceDetails()">
+  <div class="modal-box" (click)="$event.stopPropagation()" style="max-width: 600px; padding: 2.5rem; border-radius: 20px; background: #ffffff;">
+    <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <div class="res-icon-wrap" style="width: 64px; height: 64px; font-size: 2.2rem;">{{ getResourceIcon(selectedResource.type) }}</div>
+        <div>
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.25rem;">{{ selectedResource.type }} Resource</h2>
+          <span class="res-status-dot" [ngClass]="getResourceStatusClass(selectedResource.status)" style="font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; font-weight: 700;">{{ selectedResource.status }}</span>
+        </div>
+      </div>
+      <button class="modal-close" (click)="closeResourceDetails()" style="font-size: 1.5rem; background: transparent; border: none; cursor: pointer;">&times;</button>
+    </div>
+    <div class="modal-body" style="margin-top: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.85rem; text-transform: uppercase;">Location</h4>
+        <p style="font-size: 1.1rem; font-weight: 600;">📍 {{ selectedResource.location || 'Not specified' }}</p>
+      </div>
+      
+      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h4 style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.85rem; text-transform: uppercase;">Capacity Overview</h4>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="font-weight: 600; font-size: 1.1rem;">{{ selectedResource.usages }} / {{ selectedResource.capacity }} units</span>
+          <span style="font-weight: 800; font-size: 1.1rem;" [ngClass]="{'text-success': getCapacityPct(selectedResource) < 50, 'text-warning': getCapacityPct(selectedResource) >= 50 && getCapacityPct(selectedResource) < 80, 'text-danger': getCapacityPct(selectedResource) >= 80}">{{ getCapacityPct(selectedResource) }}%</span>
+        </div>
+        <div class="progress-track" style="height: 12px;">
+          <div class="progress-fill" [ngClass]="getCapacityClass(getCapacityPct(selectedResource))" [style.width.%]="getCapacityPct(selectedResource)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 1rem;">
+      <button class="btn btn-outline" (click)="closeResourceDetails()">Close</button>
+      <button class="btn btn-primary" (click)="openEditResourceModal(selectedResource); closeResourceDetails()">Edit Resource</button>
+    </div>
+  </div>
+</div>

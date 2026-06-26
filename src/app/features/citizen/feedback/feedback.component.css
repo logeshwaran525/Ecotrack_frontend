@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.feedback-page {
+  width: min(100%, 1120px);
+}
+
+.feedback-card {
+  margin-bottom: 0;
+}

@@ -1,0 +1,607 @@
+<div class="dashboard-container">
+  <header class="page-header">
+    <div>
+      <h1>Programme manager</h1>
+      <p class="text-muted">Operational control center for projects, milestones, impacts, and users.</p>
+    </div>
+      <div class="header-actions">
+      <button class="btn btn-primary" (click)="openAddProject()">New project</button>
+    </div>
+  </header>
+
+  <div class="view-content" *ngIf="!showManageModal">
+    <section *ngIf="activeTab === 'overview'">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">PR</div>
+          <div>
+            <div class="stat-value">{{ kpis.totalProjects || 0 }}</div>
+            <div class="stat-label">Total projects</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">AC</div>
+          <div>
+            <div class="stat-value">{{ kpis.activeProjects || 0 }}</div>
+            <div class="stat-label">Active initiatives</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">DN</div>
+          <div>
+            <div class="stat-value">{{ kpis.completedProjects || 0 }}</div>
+            <div class="stat-label">Completed goals</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">CO</div>
+          <div>
+            <div class="stat-value">{{ globalImpactTotals.co2ReducedTons || 0 }}t</div>
+            <div class="stat-label">CO2 reduced</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">TR</div>
+          <div>
+            <div class="stat-value">{{ globalImpactTotals.treesPlanted || 0 }}</div>
+            <div class="stat-label">Trees planted</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">EN</div>
+          <div>
+            <div class="stat-value">{{ globalImpactTotals.energySavedKwh || 0 }} kWh</div>
+            <div class="stat-label">Energy saved</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">WT</div>
+          <div>
+            <div class="stat-value">{{ globalImpactTotals.waterConservedLitres || 0 }} L</div>
+            <div class="stat-label">Water saved</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">RH</div>
+          <div>
+            <div class="stat-value">{{ globalImpactTotals.peopleImpacted || 0 }}</div>
+            <div class="stat-label">Community reach</div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading projects...</p>
+      </div>
+
+      <div class="projects-grid" *ngIf="!loading">
+        <article *ngFor="let proj of projects" class="project-card">
+          <div class="project-card-header">
+            <span class="status-pill" [ngClass]="getStatusClass(proj.status)">{{ proj.status }}</span>
+            <div class="action-group">
+              <button class="btn-icon" (click)="openEditProject(proj)">ED</button>
+              <button class="btn-icon delete" (click)="deleteProject(proj.projectId)">DL</button>
+            </div>
+          </div>
+          <div class="project-card-body">
+            <h3>{{ proj.title }}</h3>
+            <p class="project-description">{{ proj.description | slice:0:150 }}{{ proj.description?.length > 150 ? '...' : '' }}</p>
+            <div class="project-meta">
+              <span>Budget: INR {{ proj.budget | number }}</span>
+              <span>Start: {{ proj.startDate | date: 'dd MMM yy' }}</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" (click)="openManageProject(proj)">Open project</button>
+        </article>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab === 'projects'" class="panel">
+      <div class="panel-header">
+        <h3>Tactical project assignment</h3>
+        <div class="filter-row">
+          <button class="filter-btn" [class.active]="assignmentTab === 'issues'" (click)="assignmentTab = 'issues'">Verified logs</button>
+          <button class="filter-btn" [class.active]="assignmentTab === 'resources'" (click)="assignmentTab = 'resources'">Resources</button>
+        </div>
+      </div>
+
+      <div *ngIf="assignmentTab === 'issues'" class="table-container">
+        <div class="table-filter-bar" style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+          <input type="text" [(ngModel)]="logLocationFilter" (input)="onFilterChange()" 
+                 placeholder="Search by location..." class="form-control" style="max-width: 300px;">
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Recorded Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of filteredLogs">
+              <td><span class="id-badge">#{{ log.entryId }}</span></td>
+              <td>{{ log.location }}</td>
+              <td>{{ log.type }}</td>
+              <td><strong>{{ log.value }}</strong></td>
+              <td>
+                <button class="btn btn-sm btn-primary" (click)="assignLog(log)">Create Project</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="filteredLogs.length === 0" class="empty-state">
+          <p>No verified environmental logs found matching your filters.</p>
+        </div>
+      </div>
+
+      <div *ngIf="assignmentTab === 'resources'" class="table-container">
+        <div class="table-filter-bar" style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+          <input type="text" [(ngModel)]="resourceLocationFilter" (input)="onFilterChange()" 
+                 placeholder="Search by location..." class="form-control" style="max-width: 300px;">
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Asset type</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let res of filteredResources">
+              <td><span class="id-badge">#{{ res.resourceId }}</span></td>
+              <td>{{ res.type }}</td>
+              <td>{{ res.capacity }} units</td>
+              <td><span class="status-pill" [ngClass]="getStatusClass(res.status)">{{ res.status }}</span></td>
+              <td>{{ res.location || 'Central Depot' }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary" (click)="assignResource(res)">Assign project</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="filteredResources.length === 0" class="empty-state">
+          <p>No available resources found matching your filters.</p>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab === 'milestones'">
+      <div class="page-header">
+        <div>
+          <h2>Global roadmap</h2>
+          <p class="text-muted">Plan and update milestones across active projects.</p>
+        </div>
+        <div class="header-actions">
+          <select [(ngModel)]="filterProjectId" (change)="onFilterChange()" class="form-control">
+            <option [ngValue]="null">All projects</option>
+            <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.title }}</option>
+          </select>
+          <button class="btn btn-primary" (click)="openAddMilestone()">Add milestone</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Milestone</th>
+              <th>Due</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of filteredMilestones">
+              <td><b>{{ m.projectName }}</b></td>
+              <td>{{ m.title }}</td>
+              <td>{{ m.dueDate | date: 'dd MMM yyyy' }}</td>
+              <td><span class="badge" [ngClass]="m.status === 'COMPLETED' ? 'verified' : 'pending'">{{ m.status }}</span></td>
+              <td>
+                <div class="action-group">
+                  <button class="btn-icon" (click)="openEditMilestone(m)">ED</button>
+                  <button class="btn-icon delete" (click)="deleteMilestone(m.milestoneId)">DL</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab === 'impacts'">
+      <div class="page-header">
+        <div>
+          <h2>Environmental impact analysis</h2>
+          <p class="text-muted">Record and compare measured project outcomes.</p>
+        </div>
+        <div class="header-actions">
+          <select [(ngModel)]="filterProjectId" (change)="onFilterChange()" class="form-control">
+            <option [ngValue]="null">All projects</option>
+            <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.title }}</option>
+          </select>
+          <button class="btn btn-primary" (click)="openAddImpact()">Record impact</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>CO2 offset</th>
+              <th>Trees</th>
+              <th>Energy</th>
+              <th>Water</th>
+              <th>Reach</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let i of filteredImpacts">
+              <td><b>{{ i.projectName }}</b></td>
+              <td>{{ i.co2ReducedTons | number:'1.1-1' }}t</td>
+              <td>{{ i.treesPlanted | number }}</td>
+              <td>{{ i.energySavedKwh | number }} kWh</td>
+              <td>{{ i.waterConservedLitres | number }} L</td>
+              <td>{{ i.peopleImpacted | number }}</td>
+              <td><span class="status-pill verified">Verified</span></td>
+              <td>
+                <div class="action-group">
+                  <button class="btn-icon" (click)="openEditImpact(i)" title="Edit">ED</button>
+                  <button class="btn-icon delete" (click)="deleteImpact(i.impactId)" title="Delete">DL</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="dedicated-project-view" *ngIf="showManageModal && selectedProject">
+    <div class="page-header">
+      <div class="project-title-row">
+        <button class="btn btn-outline" (click)="closeManageModal()">Back</button>
+        <div>
+          <h2>{{ selectedProject.title }}</h2>
+          <p class="text-muted">Project drill-down and performance audit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="main-col">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">MS</div>
+            <div>
+              <div class="stat-value">{{ projectMilestones.length }}</div>
+              <div class="stat-label">Milestones</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(2, 132, 199, 0.1); color: #0284c7;">IN</div>
+            <div>
+              <div class="stat-value">INR {{ selectedProject.budget | number }}</div>
+              <div class="stat-label">Total budget</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed;">IS</div>
+            <div>
+              <div class="stat-value">{{ projectKpis?.impactScore || 0 | number:'1.0-0' }}%</div>
+              <div class="stat-label">Impact Score</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Recorded environmental impact</h3>
+            <button class="btn btn-sm btn-primary" (click)="openAddImpact()">Record impact</button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Audit date</th>
+                <th>CO2 offset</th>
+                <th>Trees</th>
+                <th>Energy</th>
+                <th>Water</th>
+                <th>Reach</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of projectImpacts">
+                <td>{{ i.date | date: 'dd MMM yyyy' }}</td>
+                <td>{{ i.co2ReducedTons }}t</td>
+                <td>{{ i.treesPlanted }}</td>
+                <td>{{ i.energySavedKwh }}</td>
+                <td>{{ i.waterConservedLitres }}</td>
+                <td>{{ i.peopleImpacted }}</td>
+                <td><button class="btn-icon" (click)="openEditImpact(i)">ED</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="side-col panel">
+        <div class="panel-header">
+          <h3>Project roadmap</h3>
+          <button class="btn btn-sm btn-primary" (click)="openAddMilestone()">Add</button>
+        </div>
+        <div class="milestone-list">
+          <div *ngFor="let m of projectMilestones" class="milestone-item">
+            <div>
+              <strong>{{ m.title }}</strong>
+              <span class="text-muted">Due: {{ m.dueDate | date }}</span>
+            </div>
+            <button class="btn-icon" (click)="openEditMilestone(m)">ED</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="modal-overlay" *ngIf="showProjectModal" (click)="showProjectModal = false">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isEditingProject ? 'Edit project strategy' : 'New strategic initiative' }}</h3>
+        <button class="modal-close" (click)="showProjectModal = false">X</button>
+      </div>
+      <form [formGroup]="addForm" (ngSubmit)="submitProject()">
+        <div class="modal-body form-grid">
+          <div class="form-group col-12">
+            <label>Initiative title</label>
+            <input type="text" formControlName="title" class="form-control" />
+          </div>
+          <div class="form-group col-12">
+            <label>Description and scope</label>
+            <textarea formControlName="description" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Start date</label>
+            <input type="date" formControlName="startDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>End date</label>
+            <input type="date" formControlName="endDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Budget (INR)</label>
+            <input type="number" formControlName="budget" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select formControlName="status" class="form-control">
+              <option value="PROPOSED">Proposed</option>
+              <option value="ACTIVE">Active</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Link to environmental log</label>
+            <select formControlName="entryId" class="form-control">
+              <option [ngValue]="null">Standalone project</option>
+              <option *ngFor="let log of verifiedLogs" [ngValue]="log.entryId">
+                #{{ log.entryId }} - {{ log.type }} at {{ log.location }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Link to resource</label>
+            <select formControlName="resourceId" class="form-control">
+              <option [ngValue]="null">No resource deployment</option>
+              <option *ngFor="let res of resources" [ngValue]="res.resourceId">
+                #{{ res.resourceId }} - {{ res.type }} ({{ res.capacity }} units) at {{ res.location }}
+              </option>
+            </select>
+          </div>
+          <div *ngIf="submitError" class="alert alert-danger col-12">{{ submitError }}</div>
+          <div *ngIf="submitSuccess" class="alert alert-success col-12">Saved successfully.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" (click)="showProjectModal = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting || addForm.invalid">Save strategy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showMilestoneModal" (click)="showMilestoneModal = false">
+    <div class="modal-box modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isEditingMilestone ? 'Edit milestone' : 'Add milestone' }}</h3>
+        <button class="modal-close" (click)="showMilestoneModal = false">X</button>
+      </div>
+      <form [formGroup]="milestoneForm" (ngSubmit)="submitMilestone()">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Parent project</label>
+            <select formControlName="projectId" class="form-control">
+              <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.title }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" formControlName="title" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Deadline</label>
+            <input type="date" formControlName="dueDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select formControlName="status" class="form-control">
+              <option value="PLANNED">Planned</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" (click)="showMilestoneModal = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submittingMilestone || milestoneForm.invalid">Save milestone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showImpactModal" (click)="showImpactModal = false">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ isEditingImpact ? 'Edit impact' : 'Record impact' }}</h3>
+        <button class="modal-close" (click)="showImpactModal = false">X</button>
+      </div>
+      <form [formGroup]="impactForm" (ngSubmit)="submitImpact()">
+        <div class="modal-body form-grid">
+          <div class="form-group col-12">
+            <label>Project</label>
+            <select formControlName="projectId" class="form-control">
+              <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.title }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>CO2 reduced (t)</label>
+            <input type="number" formControlName="co2ReducedTons" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Trees planted</label>
+            <input type="number" formControlName="treesPlanted" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Energy saved (kWh)</label>
+            <input type="number" formControlName="energySavedKwh" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Water conserved (L)</label>
+            <input type="number" formControlName="waterConservedLitres" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>People impacted</label>
+            <input type="number" formControlName="peopleImpacted" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Audit date</label>
+            <input type="date" formControlName="date" class="form-control" />
+          </div>
+          <div class="form-group col-12">
+            <label>Status</label>
+            <select formControlName="status" class="form-control">
+              <option value="RECORDED">Recorded</option>
+              <option value="VERIFIED">Verified</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" (click)="showImpactModal = false">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submittingImpact || impactForm.invalid">Save record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Audit & Compliance Section -->
+  <div class="view-content" *ngIf="activeTab === 'audit'">
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h2>Audit & Compliance Monitoring</h2>
+        <p class="section-desc">Review formal audits and compliance checks performed by the auditing team.</p>
+      </div>
+
+      <div class="audit-grid" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+        <!-- Formal Audits Table -->
+        <div class="card">
+          <div class="card-header" style="padding: 1.5rem; border-bottom: 1px solid var(--border-color);">
+            <h3 style="margin: 0; font-size: 1.1rem; color: var(--primary-color);">Formal Project Audits</h3>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Project</th>
+                  <th>Auditor</th>
+                  <th>Scope</th>
+                  <th>Findings</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let audit of audits">
+                  <td><span class="id-badge">#{{ audit.auditId }}</span></td>
+                  <td><strong>{{ audit.projectTitle }}</strong></td>
+                  <td>{{ audit.auditorName }}</td>
+                  <td>{{ audit.scope }}</td>
+                  <td><div class="text-truncate" style="max-width: 200px;" [title]="audit.findings">{{ audit.findings }}</div></td>
+                  <td>{{ audit.date | date:'short' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" (click)="dismissAudit(audit.auditId)">Mark as seen</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div *ngIf="audits.length === 0" class="empty-state">
+              <p>No formal audits found.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compliance Records Table -->
+        <div class="card">
+          <div class="card-header" style="padding: 1.5rem; border-bottom: 1px solid var(--border-color);">
+            <h3 style="margin: 0; font-size: 1.1rem; color: var(--accent-color);">Compliance Checklist Records</h3>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Project</th>
+                  <th>Officer</th>
+                  <th>Type</th>
+                  <th>Result</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let rec of complianceRecords">
+                  <td><span class="id-badge">#{{ rec.complianceId }}</span></td>
+                  <td><strong>{{ rec.projectName }}</strong></td>
+                  <td>{{ rec.complianceOfficerName }}</td>
+                  <td><span class="type-badge">{{ rec.type }}</span></td>
+                  <td>
+                    <span class="status-pill" [class.status-active]="rec.result === 'PASS'" [class.status-closed]="rec.result === 'FAIL'">
+                      {{ rec.result }}
+                    </span>
+                  </td>
+                  <td>{{ rec.date | date:'short' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" (click)="dismissCompliance(rec.complianceId)">Mark as seen</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div *ngIf="complianceRecords.length === 0" class="empty-state">
+              <p>No compliance records found.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

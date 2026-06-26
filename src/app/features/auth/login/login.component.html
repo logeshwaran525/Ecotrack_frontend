@@ -1,0 +1,89 @@
+<div class="auth-shell">
+  <section class="auth-brand-panel">
+    <div class="brand-mark">
+      <span class="brand-icon">ET</span>
+      <span>EcoTrack</span>
+    </div>
+
+    <div>
+      <h1>Environmental work, tracked from report to resolution.</h1>
+      <p>Sign in to review issues, manage projects, and keep compliance records moving through the right team.</p>
+
+      <div class="auth-metrics">
+        <div class="auth-metric">
+          <strong>Role based</strong>
+          <span>Citizen and officer access</span>
+        </div>
+        <div class="auth-metric">
+          <strong>Live status</strong>
+          <span>Reports, logs, and audits</span>
+        </div>
+        <div class="auth-metric">
+          <strong>Secure</strong>
+          <span>Protected workspaces</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="auth-form-panel">
+    <section class="login-container">
+      <div class="login-header">
+        <h2>Sign in</h2>
+        <p class="text-muted">Use your EcoTrack account to continue.</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['email'].errors }"
+            placeholder="name@example.com" />
+          <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
+            <div *ngIf="f['email'].errors['required']">Email is required.</div>
+            <div *ngIf="f['email'].errors['email']">Enter a valid email address.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position: relative;">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+              placeholder="Enter your password"
+              style="padding-right: 50px;" />
+            <button 
+              type="button" 
+              (click)="showPassword = !showPassword"
+              style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;">
+              {{ showPassword ? 'HIDE' : 'SHOW' }}
+            </button>
+          </div>
+          <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+            <div *ngIf="f['password'].errors['required']">Password is required.</div>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="alert alert-danger">
+          {{ error }}
+        </div>
+
+        <button type="submit" [disabled]="loading" class="btn btn-primary btn-block">
+          {{ loading ? 'Signing in...' : 'Sign in' }}
+        </button>
+
+        <div class="register-link">
+          <p>New to EcoTrack? <a routerLink="/register">Create an account</a></p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>

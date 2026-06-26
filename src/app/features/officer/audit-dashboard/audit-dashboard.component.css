@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.audit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.audit-log-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}

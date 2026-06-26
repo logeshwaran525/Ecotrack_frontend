@@ -1,0 +1,214 @@
+<header class="page-header">
+  <div>
+    <h1>Environmental officer</h1>
+    <p class="text-muted">Validate citizen reports, maintain readings, and attach evidence documents.</p>
+  </div>
+</header>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">ALL</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ summary.total }}</div>
+      <div class="stat-label">Total reports</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">REV</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ summary.pending }}</div>
+      <div class="stat-label">Pending review</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">OK</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ summary.verified }}</div>
+      <div class="stat-label">Verified</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">NO</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ summary.rejected }}</div>
+      <div class="stat-label">Rejected</div>
+    </div>
+  </div>
+</section>
+
+<section *ngIf="activeTab === 'validation'">
+  <div class="filter-bar panel">
+    <span class="filter-label">Review status</span>
+    <button class="filter-btn" [class.active]="filterStatus === 'PENDING'" (click)="setFilter('PENDING')">Pending</button>
+    <button class="filter-btn" [class.active]="filterStatus === 'VERIFIED'" (click)="setFilter('VERIFIED')">Verified</button>
+    <button class="filter-btn" [class.active]="filterStatus === 'REJECTED'" (click)="setFilter('REJECTED')">Rejected</button>
+    <button class="filter-btn" [class.active]="filterStatus === ''" (click)="setFilter('')">All</button>
+  </div>
+
+  <div *ngIf="issuesLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading issues...</p>
+  </div>
+
+  <div *ngIf="!issuesLoading && issues.length === 0" class="empty-state">
+    <div class="empty-icon">OK</div>
+    <h3>No issues found</h3>
+    <p class="text-muted">No reports match the selected filter.</p>
+  </div>
+
+  <div *ngIf="!issuesLoading && issues.length > 0" class="data-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Type</th>
+          <th>Location</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th *ngIf="filterStatus === 'PENDING'">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let issue of issues">
+          <td><span class="id-badge">#{{ issue.issueId }}</span></td>
+          <td><span class="type-chip">{{ issue.type }}</span></td>
+          <td>{{ issue.location }}</td>
+          <td class="description-cell">{{ issue.issueDescription }}</td>
+          <td>{{ issue.date | date: 'dd MMM yy' }}</td>
+          <td><span class="status-pill" [ngClass]="'pill-' + issue.status?.toLowerCase()">{{ issue.status }}</span></td>
+          <td *ngIf="filterStatus === 'PENDING'">
+            <div class="action-btns">
+              <button class="btn btn-sm btn-primary" (click)="validateIssue(issue.issueId)">Validate</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section *ngIf="activeTab === 'logs'" class="panel">
+  <div class="panel-header">
+    <h3>Environmental readings</h3>
+    <button class="btn btn-primary" (click)="openAddLog()">New log</button>
+  </div>
+
+  <div *ngIf="logsLoading" class="loading-state"><div class="spinner"></div></div>
+  <div *ngIf="!logsLoading && logs.length === 0" class="empty-state-sm">No logs recorded yet.</div>
+
+  <div *ngIf="!logsLoading && logs.length > 0" class="log-list">
+    <div *ngFor="let log of logs" class="log-item">
+      <div class="log-item-left">
+        <span class="id-badge">#{{ log.entryId }}</span>
+        <div>
+          <span class="log-type-badge">{{ log.type }}</span>
+          <div class="log-location">{{ log.location }} | {{ log.date | date:'short' }}</div>
+          <div *ngIf="log.documentCount > 0" class="text-primary">{{ log.documentCount }} documents attached</div>
+        </div>
+      </div>
+      <div class="log-item-right">
+        <div class="log-value">{{ log.value }}</div>
+        <span class="status-pill" [ngClass]="'pill-' + log.status?.toLowerCase()">{{ log.status }}</span>
+      </div>
+      <div class="action-group">
+        <button class="btn-sm btn-outline" (click)="openEditLog(log)">Edit</button>
+        <button class="btn-sm btn-reject" (click)="deleteLog(log.entryId)">Delete</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section *ngIf="activeTab === 'documents'" class="panel">
+  <div class="panel-header">
+    <h3>Attached documents</h3>
+    <button class="btn btn-primary" (click)="openAddDoc()">New document</button>
+  </div>
+
+  <div *ngIf="documentsLoading" class="loading-state"><div class="spinner"></div></div>
+  <div *ngIf="!documentsLoading && documents.length === 0" class="empty-state-sm">No documents uploaded yet.</div>
+
+  <div *ngIf="!documentsLoading && documents.length > 0" class="log-list">
+    <div *ngFor="let doc of documents" class="log-item">
+      <div class="log-item-left">
+        <span class="log-type-badge">{{ doc.documentType }}</span>
+        <span class="log-location">{{ getLogInfo(doc.logEntryId) }}</span>
+      </div>
+      <div class="action-group">
+        <a [href]="doc.fileUri" target="_blank" class="btn-sm btn-verify">View</a>
+        <button class="btn-sm btn-outline" (click)="openEditDoc(doc)">Edit</button>
+        <button class="btn-sm btn-reject" (click)="deleteDocument(doc.documentId)">Delete</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-overlay" *ngIf="showLogModal" (click)="showLogModal = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingLog ? 'Edit environmental reading' : 'Submit environmental reading' }}</h3>
+      <button class="modal-close" (click)="showLogModal = false">X</button>
+    </div>
+    <div *ngIf="logSuccess" class="alert alert-success">Log {{ isEditingLog ? 'updated' : 'submitted' }} successfully.</div>
+    <div *ngIf="logError" class="alert alert-danger">{{ logError }}</div>
+    <form [formGroup]="logForm" (ngSubmit)="submitLog()">
+      <div class="form-group">
+        <label>Data type</label>
+        <select formControlName="type" class="form-control">
+          <option value="">Select type</option>
+          <option value="AIR">Air quality</option>
+          <option value="WATER">Water pollution</option>
+          <option value="SOIL">Soil contamination</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" formControlName="location" class="form-control" placeholder="City, state, or site name" />
+      </div>
+      <div class="form-group">
+        <label>Measured value</label>
+        <input type="number" formControlName="value" class="form-control" placeholder="125.5" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="logSubmitting || logForm.invalid">
+        {{ logSubmitting ? 'Saving...' : (isEditingLog ? 'Save changes' : 'Submit reading') }}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDocModal" (click)="showDocModal = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingDoc ? 'Edit document' : 'Upload environmental document' }}</h3>
+      <button class="modal-close" (click)="showDocModal = false">X</button>
+    </div>
+    <form [formGroup]="documentForm" (ngSubmit)="submitDocument()">
+      <div class="form-group">
+        <label>Related log</label>
+        <select formControlName="entryId" class="form-control">
+          <option [ngValue]="null">Select related log entry</option>
+          <option *ngFor="let log of logs" [ngValue]="log.entryId">
+            {{ log.type }} at {{ log.location }} ({{ log.date | date:'shortDate' }})
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Document type</label>
+        <select formControlName="documentType" class="form-control">
+          <option value="">Select type</option>
+          <option value="IMAGE">Image or photo</option>
+          <option value="PDF">PDF report</option>
+          <option value="SENSOR_REPORT">Sensor data report</option>
+          <option value="LAB_RESULT">Lab result</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Document URL</label>
+        <input type="text" formControlName="documentUri" class="form-control" placeholder="https://..." />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="documentSubmitting || documentForm.invalid">
+        {{ documentSubmitting ? 'Saving...' : (isEditingDoc ? 'Save changes' : 'Upload document') }}
+      </button>
+    </form>
+  </div>
+</div>

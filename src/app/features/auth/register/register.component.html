@@ -1,0 +1,147 @@
+<div class="auth-shell">
+  <section class="auth-brand-panel">
+    <div class="brand-mark">
+      <span class="brand-icon">ET</span>
+      <span>EcoTrack</span>
+    </div>
+
+    <div>
+      <h1>Create a workspace identity for environmental action.</h1>
+      <p>Register as a citizen, officer, manager, or auditor and access the tools matched to your role.</p>
+
+      <div class="auth-metrics">
+        <div class="auth-metric">
+          <strong>Submit</strong>
+          <span>Citizen reports and feedback</span>
+        </div>
+        <div class="auth-metric">
+          <strong>Review</strong>
+          <span>Officer validation queues</span>
+        </div>
+        <div class="auth-metric">
+          <strong>Audit</strong>
+          <span>Compliance evidence</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="auth-form-panel">
+    <section class="login-container">
+      <div class="login-header">
+        <h2>Create account</h2>
+        <p class="text-muted">Enter the details used for portal access.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="login-form">
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['name'].errors }"
+            placeholder="Enter full name" />
+          <div *ngIf="submitted && f['name'].errors" class="invalid-feedback">
+            <div *ngIf="f['name'].errors['required']">Name is required.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['email'].errors }"
+            placeholder="name@example.com" />
+          <div *ngIf="submitted && f['email'].errors" class="invalid-feedback">
+            <div *ngIf="f['email'].errors['required']">Email is required.</div>
+            <div *ngIf="f['email'].errors['email']">Enter a valid email address.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone number</label>
+          <input
+            type="text"
+            id="phone"
+            formControlName="phone"
+            class="form-control"
+            [ngClass]="{ 'is-invalid': submitted && f['phone'].errors }"
+            placeholder="Enter phone number" />
+          <div *ngIf="submitted && f['phone'].errors" class="invalid-feedback">
+            <div *ngIf="f['phone'].errors['required']">Phone number is required.</div>
+            <div *ngIf="f['phone'].errors['pattern']">Phone number must be exactly 10 digits.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position: relative;">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              formControlName="password"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+              placeholder="Minimum 6 characters"
+              style="padding-right: 50px;" />
+            <button 
+              type="button" 
+              (click)="showPassword = !showPassword"
+              style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;">
+              {{ showPassword ? 'HIDE' : 'SHOW' }}
+            </button>
+          </div>
+          <div *ngIf="submitted && f['password'].errors" class="invalid-feedback">
+            <div *ngIf="f['password'].errors['required']">Password is required.</div>
+            <div *ngIf="f['password'].errors['minlength'] && !f['password'].errors['required']">Password must be at least 6 characters.</div>
+            <div *ngIf="f['password'].errors['pattern'] && !f['password'].errors['minlength'] && !f['password'].errors['required']">
+              Password must contain at least one uppercase letter, one number, and one symbol.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div style="position: relative;">
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              id="confirmPassword"
+              formControlName="confirmPassword"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': submitted && (f['confirmPassword'].errors || registerForm.hasError('notSame')) }"
+              placeholder="Confirm password"
+              style="padding-right: 50px;" />
+            <button 
+              type="button" 
+              (click)="showConfirmPassword = !showConfirmPassword"
+              style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;">
+              {{ showConfirmPassword ? 'HIDE' : 'SHOW' }}
+            </button>
+          </div>
+          <div *ngIf="submitted" class="invalid-feedback">
+            <div *ngIf="f['confirmPassword'].errors?.['required']">Please confirm your password.</div>
+            <div *ngIf="registerForm.hasError('notSame') && !f['confirmPassword'].errors?.['required']">Passwords do not match.</div>
+          </div>
+        </div>
+
+
+
+        <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+        <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+        <button type="submit" [disabled]="loading" class="btn btn-primary btn-block">
+          {{ loading ? 'Creating account...' : 'Create account' }}
+        </button>
+
+        <div class="register-link">
+          <p>Already registered? <a routerLink="/login">Sign in</a></p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>

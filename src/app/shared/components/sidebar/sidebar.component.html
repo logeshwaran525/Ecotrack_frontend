@@ -1,0 +1,37 @@
+<aside class="sidebar-wrapper" [attr.aria-label]="title + ' navigation'">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">ET</div>
+      <div>
+        <h2>EcoTrack</h2>
+        <span>{{ title }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="user-info">
+    <div class="avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+    <div class="details">
+      <span class="name">{{ userName }}</span>
+      <span class="role" [ngClass]="roleClass">{{ formatRole(userRole) }}</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of navItems">
+        <a [routerLink]="item.path" [queryParams]="item.queryParams" routerLinkActive="active">
+          <span class="icon">{{ item.icon }}</span>
+          <span class="label">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="logout()">
+      <span class="icon">OUT</span>
+      <span class="label">Sign out</span>
+    </button>
+  </div>
+</aside>
